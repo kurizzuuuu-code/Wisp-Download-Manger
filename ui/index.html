@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>wisp — one wisp. many hands.</title>
+  <meta name="description" content="Wisp is a purple pixel download manager for Windows. It splits files across many connections, survives crashes and resumes exactly where it left off.">
+  <meta name="theme-color" content="#6d3aa8">
+  <link rel="icon" href="assets/wisp.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 3v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16"/><rect x="14" y="4" width="5" height="16"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5 20 12 7 19.5z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 5h7l2 2h11v13H2z"/><path d="M2 10h20" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4L11 6.7"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4L13 17.3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"><path d="m4 12.5 5.2 5.2L20 6.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="square"><path d="M12 3 2 21h20z"/><path d="M12 9v5M12 17.2v.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M14 4h6v6M20 4 10 14"/><path d="M20 14v6H4V4h6"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-graph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M3 21V3M3 21h18"/><path d="M6 16l4-5 4 3 5-7"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><rect x="5" y="12" width="14" height="2.5"/></symbol>
+    <symbol id="i-max" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="5" width="14" height="14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 12 11"><path d="M1 1h3v1h1v1h2V2h1V1h3v1h1v1h1v3h-1v1h-1v1h-1v1H9v1H8v1H5V9H4V8H3V7H2V6H1V5H0V2h1z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M10 0h2v8h8v2h-8v8h-2v-8H2V8h8z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5z"/><path d="M14 2v5h5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></symbol>
+  </svg>
+
+  <div class="crt" aria-hidden="true"></div>
+  <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+  <div class="app-frame">
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="titlebar__left" data-tauri-drag-region>
+        <span class="brandmark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" class="brandmark__svg">
+            <path fill="#c8ff64" d="M13 2h6v3h3v3h3v4h2v8h-2v4h-3v2H11v-2H8v-4H6v-8h2V8h3V5h2z"/>
+            <path fill="#ff8ecb" d="M13 5h6v3h3v4h2v7h-2v3h-3v2H11v-2H8v-3H6v-7h2V8h3V5h2z"/>
+            <rect x="11" y="14" width="3" height="4" fill="#2f0a44"/>
+            <rect x="18" y="14" width="3" height="4" fill="#2f0a44"/>
+            <rect x="14" y="20" width="4" height="2" fill="#2f0a44"/>
+            <rect x="24" y="4" width="3" height="3" fill="#7ee8ff"/>
+          </svg>
+        </span>
+        <span class="titlebar__app">wisp<span>.exe</span></span>
+        <span class="titlebar__tag">one wisp · many hands</span>
+      </div>
+
+      <div class="titlebar__stats" data-tauri-drag-region>
+        <span class="tb-stat" title="Total speed right now"><i class="tb-dot" id="tbDot"></i><b id="tbSpeed">0 B/s</b></span>
+        <span class="tb-sep"></span>
+        <span class="tb-stat"><b id="tbHands">0</b>&nbsp;hands busy</span>
+        <span class="preview-chip" id="previewChip" hidden>preview mode</span>
+      </div>
+
+      <div class="win-controls">
+        <button class="win-btn" data-win="minimize" aria-label="Minimise wisp" title="Minimise"><svg class="icon"><use href="#i-min"/></svg></button>
+        <button class="win-btn" data-win="maximize" aria-label="Maximise wisp" title="Maximise"><svg class="icon"><use href="#i-max"/></svg></button>
+        <button class="win-btn win-btn--close" data-win="close" aria-label="Close wisp" title="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <button class="btn btn--primary btn--block new-btn" id="newDownloadBtn">
+          <svg class="icon"><use href="#i-download"/></svg>
+          <span>grab a link</span>
+          <kbd>ctrl n</kbd>
+        </button>
+
+        <nav class="nav" aria-label="Download filters">
+          <p class="sidebar-label">the hoard</p>
+          <button class="nav__item is-active" data-filter="all">
+            <svg class="icon"><use href="#i-file"/></svg><span>all files</span><b data-count="all">0</b>
+          </button>
+          <button class="nav__item" data-filter="active">
+            <svg class="icon"><use href="#i-download"/></svg><span>downloading</span><b data-count="active">0</b>
+          </button>
+          <button class="nav__item" data-filter="paused">
+            <svg class="icon"><use href="#i-pause"/></svg><span>paused</span><b data-count="paused">0</b>
+          </button>
+          <button class="nav__item" data-filter="completed">
+            <svg class="icon"><use href="#i-check"/></svg><span>completed</span><b data-count="completed">0</b>
+          </button>
+          <button class="nav__item" data-filter="failed">
+            <svg class="icon"><use href="#i-alert"/></svg><span>trouble</span><b data-count="failed">0</b>
+          </button>
+        </nav>
+
+        <section class="hoard" aria-label="Hoard stats">
+          <p class="pixel-label">hoard status</p>
+          <strong id="hoardSize">0 B</strong>
+          <span id="hoardFiles">nothing saved yet</span>
+          <div class="hoard__meter" aria-hidden="true"><i id="hoardMeter"></i></div>
+          <div class="hoard__row">
+            <span><b id="hoardDone">0</b> done</span>
+            <span><b id="hoardActive">0</b> moving</span>
+            <span><b id="hoardHands">0</b> hands</span>
+          </div>
+        </section>
+
+        <button class="mascot-card" id="mascotBtn" type="button" title="Pat Wisteria">
+          <span class="mascot-card__bubble" id="mascotLine">nothing's downloading. suspicious.</span>
+          <img class="mascot-card__sprite" id="mascotSprite" src="assets/wisteria.webp" alt="Wisteria, the purple pixel gremlin">
+          <span class="mascot-card__tag"><svg class="icon"><use href="#i-heart"/></svg> wisteria · hoard keeper</span>
+        </button>
+
+        <div class="sidebar__foot">
+          <button class="side-btn" id="settingsBtn">
+            <svg class="icon"><use href="#i-settings"/></svg><span>settings</span>
+          </button>
+          <button class="side-btn" id="openFolderBtn">
+            <svg class="icon"><use href="#i-folder"/></svg><span>open folder</span>
+          </button>
+          <span class="version">wisp v0.1.0 · made by kurizu</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="page-head">
+          <div class="page-head__title">
+            <p class="eyebrow">// wisp.downloads</p>
+            <h1><span id="pageTitle">all downloads</span><span class="title-dot">.</span></h1>
+            <p class="page-sub" id="pageSub">everything you've asked the gremlin to fetch.</p>
+          </div>
+          <div class="page-head__tools">
+            <label class="search" for="searchInput">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input id="searchInput" type="search" placeholder="find a file…" autocomplete="off" spellcheck="false">
+              <kbd>/</kbd>
+            </label>
+            <button class="round-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode"><svg class="icon"><use href="#i-moon"/></svg></button>
+            <button class="round-btn" id="settingsBtn2" aria-label="Settings" title="Settings"><svg class="icon"><use href="#i-settings"/></svg></button>
+          </div>
+        </header>
+
+        <section class="stat-strip" aria-label="Live stats">
+          <div class="stat">
+            <span class="pixel-label">total speed</span>
+            <strong id="statSpeed">0 B/s</strong>
+          </div>
+          <div class="stat">
+            <span class="pixel-label">moving</span>
+            <strong id="statActive">0 files</strong>
+          </div>
+          <div class="stat">
+            <span class="pixel-label">hands out</span>
+            <strong id="statHands">0</strong>
+          </div>
+          <div class="stat">
+            <span class="pixel-label">done today</span>
+            <strong id="statDone">0</strong>
+          </div>
+          <div class="spark-wrap" aria-hidden="true">
+            <span class="pixel-label">last 30s</span>
+            <canvas id="globalSpark" width="220" height="40"></canvas>
+          </div>
+        </section>
+
+        <div class="list-head">
+          <span class="pixel-label" id="listLabel">downloads · newest first</span>
+          <div class="list-head__actions">
+            <span class="tiny-note" id="listNote">nothing moving</span>
+            <button class="text-btn" id="clearDoneBtn" hidden>clear finished</button>
+          </div>
+        </div>
+
+        <section class="sniffing-stack" id="sniffingStack" aria-live="polite" hidden></section>
+        <section class="downloads" id="downloadList" aria-live="polite"></section>
+
+        <section class="empty" id="emptyState" hidden>
+          <div class="empty__art" aria-hidden="true">
+            <svg viewBox="0 0 32 32">
+              <path fill="#c8ff64" d="M13 2h6v3h3v3h3v4h2v8h-2v4h-3v2H11v-2H8v-4H6v-8h2V8h3V5h2z"/>
+              <path fill="#ff8ecb" d="M13 5h6v3h3v4h2v7h-2v3h-3v2H11v-2H8v-3H6v-7h2V8h3V5h2z"/>
+              <rect x="11" y="14" width="3" height="4" fill="#2f0a44"/>
+              <rect x="18" y="14" width="3" height="4" fill="#2f0a44"/>
+              <rect x="14" y="20" width="4" height="2" fill="#2f0a44"/>
+              <rect x="24" y="4" width="3" height="3" fill="#7ee8ff"/>
+            </svg>
+          </div>
+          <h2 id="emptyTitle">nothing in the hoard yet</h2>
+          <p id="emptyText">paste a link and i'll split it into hands. big files, small files, weird little files — all welcome.</p>
+          <button class="btn btn--primary" id="emptyNewBtn"><svg class="icon"><use href="#i-download"/></svg> grab your first link</button>
+        </section>
+      </main>
+    </div>
+
+    <footer class="statusbar">
+      <span class="statusbar__pulse" id="statusPulse" aria-hidden="true"></span>
+      <span id="statusText">wisp is idle…</span>
+      <span class="statusbar__spacer"></span>
+      <span class="statusbar__item"><svg class="icon"><use href="#i-link"/></svg><span id="statusConnections">0 connections</span></span>
+      <button class="statusbar__btn" id="openFolderBtn2">open folder</button>
+      <span class="statusbar__clock" id="clock">--:--</span>
+    </footer>
+  </div>
+
+  <!-- add download -->
+  <div class="overlay" id="addOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+      <div class="window-bar">
+        <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="win-title" id="addModalTitle"><svg class="icon"><use href="#i-download"/></svg> grab a link</span>
+        <span class="win-badge">new download</span>
+        <button class="win-close" data-close="addOverlay" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <form class="modal__body" id="addForm">
+        <p class="modal__note">paste a link — i'll split it into hands and pull it home. <span class="hand">♡</span></p>
+        <label class="field">
+          <span class="field__label">the link</span>
+          <div class="input-row">
+            <svg class="icon input-row__icon"><use href="#i-link"/></svg>
+            <input id="urlInput" name="url" type="text" inputmode="url" placeholder="https://releases.ubuntu.com/…/ubuntu.iso" autocomplete="off" spellcheck="false" required>
+            <button class="input-btn" type="button" id="pasteBtn" title="Paste from clipboard">paste</button>
+          </div>
+        </label>
+        <label class="field">
+          <span class="field__label">save it to</span>
+          <div class="input-row input-row--folder">
+            <svg class="icon input-row__icon"><use href="#i-folder"/></svg>
+            <input id="folderInput" name="folder" type="text" placeholder="C:\\Users\\KURIZU\\Downloads" autocomplete="off" spellcheck="false">
+            <button class="input-btn" type="button" id="browseBtn">browse</button>
+          </div>
+        </label>
+        <div class="field field--range">
+          <div class="range-head">
+            <span class="field__label">hands on one file</span>
+            <output class="range-out" id="connLabel">8</output>
+          </div>
+          <input id="connInput" name="connections" type="range" min="1" max="16" step="1" value="8">
+          <div class="range-scale" aria-hidden="true"><span>1</span><span>8</span><span>16</span></div>
+          <p class="field__hint">more hands = faster on servers that throttle a single connection. wisp settles on what the server allows.</p>
+        </div>
+        <p class="form-error" id="addError" hidden></p>
+        <div class="modal__actions">
+          <button class="btn btn--ghost" type="button" data-close="addOverlay">nevermind</button>
+          <button class="btn btn--primary" type="submit" id="addSubmit"><svg class="icon"><use href="#i-download"/></svg> grab it</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="overlay" id="settingsOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="window-bar">
+        <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="win-title" id="settingsModalTitle"><svg class="icon"><use href="#i-settings"/></svg> settings</span>
+        <span class="win-badge">wisp.exe</span>
+        <button class="win-close" data-close="settingsOverlay" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <form class="modal__body" id="settingsForm">
+        <section class="settings-group">
+          <h3 class="pixel-label">where things land</h3>
+          <label class="field">
+            <span class="field__label">default save folder</span>
+            <div class="input-row input-row--folder">
+              <svg class="icon input-row__icon"><use href="#i-folder"/></svg>
+              <input id="settingsFolder" type="text" autocomplete="off" spellcheck="false">
+              <button class="input-btn" type="button" id="settingsBrowseBtn">browse</button>
+            </div>
+          </label>
+          <button class="text-btn" type="button" id="settingsOpenFolderBtn"><svg class="icon"><use href="#i-open"/></svg> open downloads folder</button>
+        </section>
+
+        <section class="settings-group">
+          <h3 class="pixel-label">default behaviour</h3>
+          <div class="field field--range">
+            <div class="range-head">
+              <span class="field__label">hands per new download</span>
+              <output class="range-out" id="settingsConnLabel">8</output>
+            </div>
+            <input id="settingsConn" type="range" min="1" max="16" step="1" value="8">
+            <div class="range-scale" aria-hidden="true"><span>1</span><span>8</span><span>16</span></div>
+          </div>
+          <label class="toggle-row">
+            <input type="checkbox" id="toggleMascot" checked>
+            <span class="toggle" aria-hidden="true"></span>
+            <span><b>wisteria commentary</b><small>she has opinions about your download choices.</small></span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="toggleConfetti" checked>
+            <span class="toggle" aria-hidden="true"></span>
+            <span><b>tiny celebration</b><small>pixel confetti when a download lands.</small></span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="toggleDark">
+            <span class="toggle" aria-hidden="true"></span>
+            <span><b>midnight mode</b><small>deep plum dark theme for late-night hoarding.</small></span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="toggleAutostart">
+            <span class="toggle" aria-hidden="true"></span>
+            <span><b>start with windows</b><small>launch silently in the system tray when you log in.</small></span>
+          </label>
+        </section>
+
+        <section class="settings-group">
+          <h3 class="pixel-label">browser bridge</h3>
+          <p class="about-line">Wisp listens on <code id="bridgePortLabel">127.0.0.1:17890</code> for links from the browser extension. Right-click any link and choose <b>Download with Wisp</b>.</p>
+          <p class="about-line"><small>Load the unpacked extension from the <code>extension/</code> folder in <code>chrome://extensions</code> (developer mode on).</small></p>
+        </section>
+
+        <section class="settings-group settings-group--about">
+          <h3 class="pixel-label">about</h3>
+          <p class="about-line"><b>wisp v0.1.0</b> · Tauri 2 + Rust · hand-built UI, no framework.</p>
+          <p class="about-line">Segmented HTTP engine, crash-safe resume, JSON history in your app data folder. Traffic goes only where you point it. No telemetry. No account. No purple nonsense sold separately.</p>
+          <p class="about-line about-line--pixel">one wisp. many hands. ♡</p>
+        </section>
+
+        <p class="form-error" id="settingsError" hidden></p>
+        <div class="modal__actions">
+          <button class="btn btn--ghost" type="button" data-close="settingsOverlay">nevermind</button>
+          <button class="btn btn--primary" type="submit" id="settingsSave"><svg class="icon"><use href="#i-check"/></svg> save settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- details -->
+  <div class="overlay" id="detailOverlay" hidden>
+    <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="detailName">
+      <div class="window-bar">
+        <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="win-title"><svg class="icon"><use href="#i-graph"/></svg> download.inspect</span>
+        <span class="win-badge" id="detailBadge">live</span>
+        <button class="win-close" data-close="detailOverlay" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="detail">
+        <div class="detail__head">
+          <span class="file-badge" id="detailIcon">???</span>
+          <div class="detail__title">
+            <h2 id="detailName">download</h2>
+            <p id="detailHost">—</p>
+          </div>
+          <span class="pill" id="detailStatus">idle</span>
+        </div>
+
+        <div class="detail__grid">
+          <div class="detail__main">
+            <div class="panel chart-panel">
+              <div class="panel__head">
+                <span class="pixel-label">speed</span>
+                <span class="panel__meta" id="chartMeta">waiting…</span>
+              </div>
+              <canvas id="speedCanvas" width="560" height="120" aria-label="Download speed over time"></canvas>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head">
+                <span class="pixel-label">file map</span>
+                <span class="panel__meta" id="mapMeta">no segments yet</span>
+              </div>
+              <div class="filemap" id="fileMap"></div>
+              <div class="map-legend">
+                <span><i class="lg lg--done"></i> done</span>
+                <span><i class="lg lg--active"></i> moving</span>
+                <span><i class="lg lg--wait"></i> queued</span>
+                <span><i class="lg lg--bad"></i> trouble</span>
+              </div>
+            </div>
+
+            <div class="detail__actions" id="detailActions"></div>
+          </div>
+
+          <aside class="detail__side">
+            <div class="panel">
+              <div class="panel__head"><span class="pixel-label">the facts</span></div>
+              <dl class="facts" id="detailFacts"></dl>
+            </div>
+            <div class="source-box">
+              <span class="pixel-label">source</span>
+              <a id="detailUrl" href="#" target="_blank" rel="noreferrer">—</a>
+              <button class="input-btn" id="copyUrlBtn" type="button"><svg class="icon"><use href="#i-copy"/></svg> copy link</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- confirm remove -->
+  <div class="overlay" id="confirmOverlay" hidden>
+    <div class="modal modal--confirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="window-bar">
+        <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="win-title" id="confirmTitle"><svg class="icon"><use href="#i-trash"/></svg> toss it?</span>
+        <button class="win-close" data-close="confirmOverlay" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal__body">
+        <p class="confirm-name" id="confirmName">file</p>
+        <p class="confirm-copy" id="confirmCopy">this removes it from the hoard.</p>
+        <div class="modal__actions">
+          <button class="btn btn--ghost" type="button" data-close="confirmOverlay">keep it</button>
+          <button class="btn btn--danger" type="button" id="confirmRemove"><svg class="icon"><use href="#i-trash"/></svg> toss it</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

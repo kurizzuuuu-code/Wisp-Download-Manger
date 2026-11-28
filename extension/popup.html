@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Wisp</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      width: 300px;
+      margin: 0;
+      padding: 14px 16px;
+      font-family: system-ui, sans-serif;
+      background: #faf6ff;
+      color: #2a1a3a;
+      font-size: 13px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    h3 { margin: 0; font-size: 15px; }
+    #status { font-size: 12px; margin: 0 0 10px; font-weight: 600; }
+    .ok { color: #16a34a; }
+    .bad { color: #dc2626; }
+    .card {
+      background: #fff;
+      border: 2px solid #2a1a3a;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      box-shadow: 2px 2px 0 #2a1a3a;
+    }
+    .site-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .site-host {
+      font-weight: 700;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #2a1a3a;
+      white-space: nowrap;
+    }
+    .pill.allowed { background: #dcfce7; color: #166534; }
+    .pill.blocked { background: #fee2e2; color: #991b1b; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 0;
+      cursor: pointer;
+    }
+    .toggle-row:first-child { margin-top: 0; }
+    .toggle-row:last-child { margin-bottom: 0; }
+    .toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #7c3aed;
+      cursor: pointer;
+    }
+    .row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin: 8px 0;
+    }
+    .field { margin: 8px 0 0; }
+    .field label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 3px; opacity: 0.8; }
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 5px 8px;
+      border: 2px solid #2a1a3a;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 12px;
+      background: #faf6ff;
+    }
+    button {
+      padding: 6px 10px;
+      border: 2px solid #2a1a3a;
+      border-radius: 6px;
+      background: #7c3aed;
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 #2a1a3a;
+    }
+    button.secondary {
+      background: #ede9fe;
+      color: #2a1a3a;
+    }
+    button.danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    button.allow {
+      background: #dcfce7;
+      color: #166534;
+    }
+    button.full { width: 100%; }
+    button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #2a1a3a; }
+    .hint {
+      font-size: 11px;
+      opacity: 0.72;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+    #action-msg {
+      font-size: 11px;
+      margin-top: 6px;
+      min-height: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h3>Wisp bridge</h3>
+    <button id="scan" class="secondary">scan</button>
+  </div>
+  <div id="status">checking…</div>
+
+  <div class="card" id="site-card" style="display:none;">
+    <div class="site-row">
+      <span class="site-host" id="site-host"></span>
+      <span class="pill allowed" id="site-pill">Allowed</span>
+    </div>
+    <button id="toggle-site" class="full danger">Don't allow on this site</button>
+  </div>
+
+  <div class="card">
+    <button id="grab-tab" class="full">Download current tab with Wisp</button>
+    <div id="action-msg"></div>
+  </div>
+
+  <div class="card">
+    <label class="toggle-row">
+      <span>Auto-intercept all downloads</span>
+      <input id="autoIntercept" type="checkbox" />
+    </label>
+    <label class="toggle-row">
+      <span>Intercept .torrent &amp; magnet links</span>
+      <input id="interceptTorrents" type="checkbox" />
+    </label>
+    <label class="toggle-row">
+      <span>Pop open Wisp when caught</span>
+      <input id="focusApp" type="checkbox" />
+    </label>
+    <label class="toggle-row">
+      <span>Show download icon on videos</span>
+      <input id="showVideoButton" type="checkbox" />
+    </label>
+    <div class="field" style="margin-top:6px;">
+      <label for="videoButtonOpacity" style="display:flex;justify-content:space-between;">
+        <span>Video icon opacity</span>
+        <span id="videoOpacityVal">75%</span>
+      </label>
+      <input id="videoButtonOpacity" type="range" min="10" max="100" step="5" style="width:100%;accent-color:#7c3aed;cursor:pointer;" />
+    </div>
+    <div class="field">
+      <label for="minSizeKB">Skip files smaller than (KB, 0 = catch all)</label>
+      <input id="minSizeKB" type="number" min="0" step="50" />
+    </div>
+    <div class="field">
+      <label for="ignoredDomains">Blocked sites (comma-separated)</label>
+      <input id="ignoredDomains" type="text" placeholder="example.com, docs.google.com" />
+    </div>
+  </div>
+
+  <div class="row">
+    <label for="port" style="font-size:12px;font-weight:600;">port</label>
+    <input id="port" type="number" min="17890" max="17899" style="width:90px;" />
+    <button id="save" style="flex:1;">save settings</button>
+  </div>
+
+  <div class="hint">
+    Tip: <b>Alt+Click</b> any link on a page to force-send it straight to Wisp. If Wisp is closed or a site shows a CAPTCHA, Chrome downloads normally.
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

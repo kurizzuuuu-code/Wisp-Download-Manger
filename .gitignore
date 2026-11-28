@@ -1,0 +1,22 @@
+# build output
+/src-tauri/target/
+/src-tauri/gen/
+node_modules/
+dist/
+
+# installers / local artifacts
+*.msi
+*.exe
+*.nsis.zip
+
+# editor + OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+npm-debug.log*
+
+# local env
+.env
+.env.*
